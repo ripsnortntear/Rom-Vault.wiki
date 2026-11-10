@@ -3,10 +3,10 @@
 ---
 
 ### Documentation
-* **[[Setup-and-Installation|Setup & Installation]]**
-* **[[Architecture-and-Pipelines|Architecture & Pipelines]]**
-* **[[Cloud-Memory-Cards|Cloud Memory Cards]]**
-* **[[Security-and-Hardening|Security & Hardening]]**
+* **[Setup & Installation](Setup-and-Installation)**
+* **[Architecture & Pipelines](Architecture-and-Pipelines)**
+* **[Cloud Memory Cards](Cloud-Memory-Cards)**
+* **[Security & Hardening](Security-and-Hardening)**
 
 ---
 

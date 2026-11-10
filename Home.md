@@ -95,7 +95,7 @@ High-performance retro gaming preservation portal and in-browser multi-console e
 
 ## 🚀 Quick Setup & Deployment
 
-For a detailed step-by-step walkthrough, see [`docs/SETUP.md`](docs/SETUP.md).
+For a detailed step-by-step walkthrough, see [Setup & Installation](Setup-and-Installation).
 
 ### 1. Configure Environment Variables
 
@@ -181,22 +181,22 @@ npm run build
 ## 📚 Technical Documentation & Wiki
 
 Explore the detailed technical documentation:
-- 📖 [**Setup & Installation Guide**](docs/SETUP.md): Step-by-step MariaDB, systemd, and Nginx setup.
-- 🏛️ [**Architecture & Emulation Design**](docs/ARCHITECTURE.md): Deep dive into WebAssembly emulation, Next.js 16 proxying, and streaming.
-- 🛡️ [**Security & Hardening**](docs/SECURITY.md): Threat model, session revocation, and input sanitization guidelines.
-- 💾 [**Memory Cards & Cloud Saves**](docs/MEMORY_CARDS.md): Memory card binary formats (`.mcr`, `.ps2`, `.srm`) and cloud sync protocols.
+- 📖 [**Setup & Installation Guide**](Setup-and-Installation): Step-by-step MariaDB, systemd, and Nginx setup.
+- 🏛️ [**Architecture & Emulation Design**](Architecture-and-Pipelines): Deep dive into WebAssembly emulation, Next.js 16 proxying, and streaming.
+- 🛡️ [**Security & Hardening**](Security-and-Hardening): Threat model, session revocation, and input sanitization guidelines.
+- 💾 [**Memory Cards & Cloud Saves**](Cloud-Memory-Cards): Memory card binary formats (`.mcr`, `.ps2`, `.srm`) and cloud sync protocols.
 
 ---
 
 ## 📄 License
 
-This software is released under the [MIT License](LICENSE).
+This software is released under the [MIT License](https://github.com/ripsnortntear/Rom-Vault/blob/main/LICENSE).
 
 
 ---
 
 ## 📚 Wiki Navigation
-- **[[Setup-and-Installation|Setup & Installation Guide]]**: Complete guide to installing ROM Vault on Ubuntu with Node.js 26, MariaDB, and Nginx.
-- **[[Architecture-and-Pipelines|System Architecture & Pipelines]]**: Technical breakdown of Next.js 16 App Router, streaming media pipelines, and WebAssembly emulation.
-- **[[Cloud-Memory-Cards|Cloud Memory Cards & Sync]]**: Documentation on virtual memory card formats (PS1 .mcr, PS2 .ps2) and cross-device sync.
-- **[[Security-and-Hardening|Security & Hardening]]**: HMAC session management, CORS policies, rate limiting, and defensive security controls.
+- **[Setup & Installation Guide](Setup-and-Installation)**: Complete guide to installing ROM Vault on Ubuntu with Node.js 26, MariaDB, and Nginx.
+- **[System Architecture & Pipelines](Architecture-and-Pipelines)**: Technical breakdown of Next.js 16 App Router, streaming media pipelines, and WebAssembly emulation.
+- **[Cloud Memory Cards & Sync](Cloud-Memory-Cards)**: Documentation on virtual memory card formats (PS1 .mcr, PS2 .ps2) and cross-device sync.
+- **[Security & Hardening](Security-and-Hardening)**: HMAC session management, CORS policies, rate limiting, and defensive security controls.
