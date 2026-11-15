@@ -190,7 +190,7 @@ Explore the detailed technical documentation:
 
 ## 📄 License
 
-This software is released under the [MIT License](https://github.com/ripsnortntear/Rom-Vault/blob/main/LICENSE).
+This software is released under the [MIT License](https://github.com/your-username/Rom-Vault/blob/main/LICENSE).
 
 
 ---

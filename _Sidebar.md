@@ -11,4 +11,4 @@
 ---
 
 ### Resources
-* [GitHub Repository](https://github.com/ripsnortntear/Rom-Vault)
+* [GitHub Repository](https://github.com/your-username/Rom-Vault)
