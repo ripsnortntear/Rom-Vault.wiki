@@ -48,17 +48,25 @@ Large media assets (CHD archives, disc images, and gameplay preview MP4s) are st
 
 ---
 
-## 4. Concurrency Management: Scanner Mutex
+## 4. Concurrency Management: Scanner Mutex & Startup Pre-Warming
 
-The filesystem rescan routine (`src/lib/scanner.ts`) indexes thousands of ROMs, groups multi-disc titles, and parses game metadata:
+The filesystem rescan routine (`src/lib/scanner.ts`) indexes thousands of ROMs, groups multi-disc titles, excludes BIOS archives (`neogeo.zip`, `v4bios.zip`, `hng64.zip`), and parses game metadata:
 
-- **Atomic Lock Guard**: Controlled via `acquireScanLock()` and `releaseScanLock()`.
-- **DoS Mitigation**: Concurrent requests to `/api/admin/scan` while a scan is in progress return `409 Conflict` immediately, eliminating disk I/O starvation and MariaDB connection exhaustion.
-- **Admin Role Enforcement**: Protected by server-side `requireAdmin()` session validation.
+- **Startup Pre-Warming (`src/instrumentation.ts`)**: Triggers `scanGameLibrary()` on Next.js server boot so first-time visitors after a service restart do not wait on a cold scan.
+- **In-Flight Deduplication & Atomic Lock Guard**: Concurrent normal requests share `inFlightScan`, while forced rescans (`/api/admin/scan`) use `acquireScanLock()` / `releaseScanLock()` and return `409 Conflict` if a scan is already running.
+- **MAME vs. Neo Geo (`fbneo`) Separation**: Hyper NeoGeo 64 (`snk/hng64.cpp`) titles run under MAME (`mame/roms/`), while Neo Geo MVS/AES titles run under `fbneo` (`neogeo/roms/`) with `EJS_biosUrl` wired to `/roms/api/bios/neogeo.zip?system=neogeo`.
 
 ---
 
-## 5. Virtual Memory Card Architecture
+## 5. Community Asset Contribution Center (`/contribute`) & Proxy Isolation
+
+- **Multi-Asset Batch Staging & Direct Video Uploads**: Contributors can stage multiple asset categories per game card before submitting in one batch. Gameplay videos accept YouTube links or direct uploads up to `150 MB` (`.mp4`, `.webm`, `.mov`, `.m4v`, `.mkv`, `.avi`, transcoded to H.264/AAC MP4 via `ffmpeg`).
+- **Next.js 16 `proxyClientMaxBodySize`**: `next.config.ts` sets `experimental.proxyClientMaxBodySize: "160mb"` so `src/proxy.ts` does not truncate large video uploads at the 10 MB default.
+- **Nginx `COEP` Exemption for YouTube Embeds**: `/roms/contribute` and `/roms/admin` use dedicated `location ^~` blocks without `Cross-Origin-Embedder-Policy: credentialless` so YouTube preview iframes connect cleanly, while emulator routes retain `COOP`/`COEP` for WASM `SharedArrayBuffer`.
+
+---
+
+## 6. Virtual Memory Card Architecture
 
 The memory card system synchronizes game progression between browser localStorage, WASM memory buffers, and the cloud:
 
