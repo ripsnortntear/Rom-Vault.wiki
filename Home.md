@@ -1,202 +1,43 @@
-# ROM Vault Wiki
+# 🕹️ ROM Vault Official Wiki
 
-Welcome to the **ROM Vault** technical documentation and operational wiki.
-
-# ROM Vault (`retro-gaming-interface`)
-
-High-performance retro gaming preservation portal and in-browser multi-console emulation platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**. Designed for high-throughput streaming and responsive in-browser emulation behind an Nginx or Apache reverse proxy at `/roms` on port `39254`.
+Welcome to the technical documentation and operational wiki for **ROM Vault** — a retro gaming preservation portal, 1G1R archive manager, and in-browser WebAssembly emulation suite built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **MariaDB**.
 
 ---
 
-> [!IMPORTANT]
-> **Notice on Generalized URLs & Configuration Placeholders**:
-> All domain names (`https://your-domain.example.com`, `https://roms.example.com`), hostnames (`127.0.0.1`), IP addresses, email addresses (`admin@example.com`, `support@example.com`), credentials (`your_database_password_here`), and storage paths in this documentation and example configuration files are generalized templates. Replace them with your actual deployment targets and production secrets.
+## 📖 Table of Contents
+
+| Page | Coverage |
+| :--- | :--- |
+| **[🚀 Setup & Installation](Setup-and-Installation)** | MariaDB migrations, `.env.local` configuration, systemd service (`39254`), and Nginx COOP/COEP reverse proxy. |
+| **[🏛️ Architecture & Pipelines](Architecture-and-Pipelines)** | Next.js 16 `proxy.ts`, startup cache pre-warming (`instrumentation.ts`), HTTP 206 byte-range streaming, and scanner mutex. |
+| **[🎮 2P Rooms & Netplay](2P-Rooms-and-Netplay)** | WebRTC couch play (including **TabStationToo PS2**), Desktop (18) vs. Mobile (12) emulator lists, and GB/GBC/GBA Link Cable. |
+| **[💾 Cloud Memory Cards](Cloud-Memory-Cards)** | Multi-slot PS1 (`.mcr`), PS2 (`.ps2`), and universal `.srm` / `.state` synchronization with `sendBeacon` unload flushing. |
+| **[🎨 Community Contribution Center](Community-Contribution-Center)** | Multi-asset batch staging, 150 MB direct video uploads (`ffmpeg`), magic-byte checks, and YouTube COEP exemption. |
+| **[🗂️ 1G1R Curation & Metadata](1G1R-Curation-and-Metadata)** | 1G1R parent/clone isolation, MAME vs. Neo Geo (`fbneo`) & BIOS separation, `gamelist.xml`, and IGDB sequel matching. |
+| **[🛡️ Security & Hardening](Security-and-Hardening)** | HMAC-SHA256 + MariaDB session revocation, rate limiting, path traversal guards, and Xbox USB haptic safeguards. |
 
 ---
 
-## 🎮 Key Features
+## 🏗️ High-Level System Architecture
 
-- **Multi-Console In-Browser Emulation**:
-  - **EmulatorJS**: WebAssembly cores for Nintendo NES, SNES, N64, Game Boy, Game Boy Color, Game Boy Advance, Sega Master System, Sega Genesis, and Sony PlayStation 1 (`pcsx_rearmed`).
-  - **TabStationToo**: High-performance PCSX2 WebAssembly and WebGL 2.0 port for PlayStation 2 emulation.
-- **Cloud-Synchronized Virtual Memory Cards**:
-  - Full binary support for PS1 (`.mcr`, 128 KB), PS2 (`.ps2`, 8 MB + ECC), and cartridge systems (`.srm`).
-  - Up to 5 user-customizable memory card slots per platform with background auto-sync.
-  - Seamless guest fallback binaries for unauthenticated sessions.
-- **HTTP 206 Partial Content Streaming**:
-  - Optimized byte-range streaming for disc archives (`.chd`, `.iso`, `.bin`) and MP4 video preview loops directly from the storage pool.
-- **Rich Media & Metadata Enrichment**:
-  - Multi-layer artwork displays (2D front box art, 3D boxes, cartridge media, transparent title logos, screenshots, and 60 FPS video loops).
-  - Automated IGDB / Twitch OAuth metadata caching.
-- **Community & Social Features**:
-  - Global game high-score leaderboards with screenshot/video proof verification.
-  - User reviews, star ratings, and community comment threads.
-- **Enterprise-Grade Security Hardening**:
-  - Next.js 16 root `proxy.ts` request filtering and authentication gate.
-  - Cryptographically signed HMAC-SHA256 session tokens with stateful MariaDB revocation enforcement (`auth_tokens`).
-  - Anti-spoofing client IP resolution and brute-force rate limiting.
-  - Atomic rescan mutex lock preventing disk I/O DoS.
-  - Strict CORS origin whitelisting and preflight handling.
-
----
-
-## 📁 Repository & Storage Directory Structure
-
-```text
-/var/www/html/roms/                 # Application root directory
-├── deploy/
-│   ├── install-ubuntu.sh           # Automated Ubuntu systemd deployment script
-│   ├── nginx-roms.conf             # Nginx reverse proxy configuration template
-│   └── retro-gaming.service        # Systemd unit file (port 39254)
-├── docs/                           # Extended technical documentation & Wiki
-│   ├── ARCHITECTURE.md             # System architecture & emulation pipelines
-│   ├── MEMORY_CARDS.md             # Virtual memory card formats & sync APIs
-│   ├── SECURITY.md                 # Security controls & vulnerability audit notes
-│   └── SETUP.md                    # In-depth production installation guide
-├── migrations/
-│   ├── 001_init_auth.sql           # Users, sessions, and community schema
-│   └── 002_user_memory_cards.sql   # Virtual memory cards multi-slot schema
-├── public/                         # Static assets and WebAssembly emulator cores
-├── src/
-│   ├── app/                        # Next.js App Router (Pages, APIs, Server Actions)
-│   ├── components/                 # React 19 Client & Server Components
-│   ├── lib/                        # Server-only utilities (DB pool, auth, scanner)
-│   └── proxy.ts                    # Next.js 16 root proxy (auth & header hygiene)
-├── audit-scan.sh                   # Static security scanner
-└── sync-repo.sh                    # Automated build verification & sync script
-```
-
-### ROM Storage Pool Layout (e.g. `/path/to/roms/`)
-
-```text
-/path/to/roms/
-├── psx/
-│   ├── artwork/
-│   │   ├── artwork_3d/             # 3D box renders (.png, .webp)
-│   │   ├── artwork_front/          # 2D front covers (.jpg, .png)
-│   │   ├── logo/                   # Transparent title logos (.png)
-│   │   ├── screenshot/             # High-res screenshots (.jpg, .png)
-│   │   └── video/                  # 30-second gameplay video previews (.mp4)
-│   └── roms/
-│       └── *.chd                   # PlayStation CHD compressed disc images
-├── ps2/
-│   ├── artwork/
-│   └── roms/
-│       └── *.chd, *.iso            # PlayStation 2 disc archives
-├── nintendo/
-│   ├── nes/
-│   ├── snes/
-│   ├── gba/
-│   └── n64/
-└── saves/                          # Global fallback saves (*.srm)
+```mermaid
+flowchart TD
+    Browser["Browser (Desktop / Mobile)"] -->|"HTTPS /roms"| Nginx["Nginx Reverse Proxy<br/>(COOP/COEP on Emulator Routes)"]
+    Nginx -->|"HTTP :39254"| Proxy["Next.js 16 src/proxy.ts<br/>(HMAC + MariaDB Auth Gate)"]
+    Proxy --> App["App Router SSR & APIs"]
+    App -->|"Startup Pre-Warm"| Scanner["ROM Scanner & 1G1R Catalog<br/>(STORAGE_ROOT)"]
+    App -->|"Connection Pool"| DB[("MariaDB<br/>rom_vault")]
+    Browser -->|"WASM + WebGL + WebAudio"| Emu["EmulatorJS / TabStationToo / Gecko"]
+    Browser <-->|"WebRTC Video + P2 Inputs / Link Cable"| Peer["2P Room Partner"]
 ```
 
 ---
 
-## 🚀 Quick Setup & Deployment
+## 🎮 Supported Platforms (18 Systems)
 
-For a detailed step-by-step walkthrough, see [Setup & Installation](Setup-and-Installation).
-
-### 1. Configure Environment Variables
-
-```bash
-cp .env.example .env.local
-chmod 600 .env.local
-nano .env.local
-```
-
-Ensure you configure:
-- `DB_USER`, `DB_PASSWORD`, `DB_NAME` (MariaDB credentials)
-- `SESSION_SECRET` (Secure random string, minimum 32 characters)
-- `STORAGE_ROOT` (Absolute path to your ROM storage pool)
-- `NEXT_PUBLIC_APP_URL` (`https://your-domain.example.com/roms`)
-
-### 2. Run Database Migrations
-
-```bash
-mysql -u rom_vault_user -p rom_vault < migrations/001_init_auth.sql
-mysql -u rom_vault_user -p rom_vault < migrations/002_user_memory_cards.sql
-```
-
-### 3. Automated Ubuntu Systemd Setup
-
-```bash
-chmod +x deploy/install-ubuntu.sh
-./deploy/install-ubuntu.sh
-```
-
-This installs dependencies via `npm ci`, builds the Next.js bundle, and starts `retro-gaming.service` on port `39254`.
-
-### 4. Configure Nginx Reverse Proxy
-
-Add the location block from `deploy/nginx-roms.conf` inside your server block (e.g., `/etc/nginx/sites-available/your-domain.example.com`):
-
-```nginx
-location ^~ /roms {
-    proxy_pass http://127.0.0.1:39254;
-    proxy_http_version 1.1;
-
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection 'upgrade';
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-
-    proxy_buffering off;
-    proxy_read_timeout 300s;
-    proxy_cache_bypass $http_upgrade;
-    client_max_body_size 50M;
-}
-```
-
-Reload Nginx:
-
-```bash
-sudo nginx -t && sudo systemctl reload nginx
-```
-
----
-
-## 🧪 Testing & Verification
-
-Run the hermetic test suite and static security scanner:
-
-```bash
-# Run Vitest unit & regression tests (hermetic, zero DB dependency)
-npm test
-
-# Run TypeScript compilation check
-npx tsc --noEmit
-
-# Run automated static security vulnerability scanner
-./audit-scan.sh
-
-# Test Next.js production build
-npm run build
-```
-
----
-
-## 📚 Technical Documentation & Wiki
-
-Explore the detailed technical documentation:
-- 📖 [**Setup & Installation Guide**](Setup-and-Installation): Step-by-step MariaDB, systemd, and Nginx setup.
-- 🏛️ [**Architecture & Emulation Design**](Architecture-and-Pipelines): Deep dive into WebAssembly emulation, Next.js 16 proxying, and streaming.
-- 🛡️ [**Security & Hardening**](Security-and-Hardening): Threat model, session revocation, and input sanitization guidelines.
-- 💾 [**Memory Cards & Cloud Saves**](Cloud-Memory-Cards): Memory card binary formats (`.mcr`, `.ps2`, `.srm`) and cloud sync protocols.
-
----
-
-## 📄 License
-
-This software is released under the [MIT License](https://github.com/your-username/Rom-Vault/blob/main/LICENSE).
-
-
----
-
-## 📚 Wiki Navigation
-- **[Setup & Installation Guide](Setup-and-Installation)**: Complete guide to installing ROM Vault on Ubuntu with Node.js 26, MariaDB, and Nginx.
-- **[System Architecture & Pipelines](Architecture-and-Pipelines)**: Technical breakdown of Next.js 16 App Router, streaming media pipelines, and WebAssembly emulation.
-- **[Cloud Memory Cards & Sync](Cloud-Memory-Cards)**: Documentation on virtual memory card formats (PS1 .mcr, PS2 .ps2) and cross-device sync.
-- **[Security & Hardening](Security-and-Hardening)**: HMAC session management, CORS policies, rate limiting, and defensive security controls.
+| Platform Family | Systems | Emulation Engine |
+| :--- | :--- | :--- |
+| **Nintendo** | `NES`, `SNES`, `N64`, `GB`, `GBC`, `SGB`, `GBA`, `GameCube` | EmulatorJS + **Gecko** (GameCube) + **Gambatte-GameVault** |
+| **Sony** | `PS1`, `PS2` | EmulatorJS (`pcsx_rearmed`) + **TabStationToo** (PCSX2 WASM) |
+| **Sega** | `Master System`, `Game Gear`, `Genesis / Mega Drive`, `Sega 32X`, `Saturn`, `Dreamcast` | EmulatorJS (`smsplus`, `genesis_plus_gx`, `picodrive`, `yabause`, `flycast`) |
+| **Arcade** | `MAME`, `SNK Neo Geo` | EmulatorJS (`mame2003_plus`, `fbneo`) |
