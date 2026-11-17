@@ -1,8 +1,7 @@
 # ROM Vault — Security Controls & Hardening Guide
 
-> [!IMPORTANT]
-> **Notice on Generalized Placeholders**:
-> All domain names, IP addresses, and example tokens in this documentation are generalized templates.
+> [!NOTE]
+> **Configuration via `.env.local`**: All domains, URLs, hostnames, admin emails, database credentials, and storage paths are configured via `.env.local` (copied from [`.env.example`](https://github.com/ripsnortntear/Rom-Vault/blob/main/.env.example)). No source code edits are required.
 
 ---
 

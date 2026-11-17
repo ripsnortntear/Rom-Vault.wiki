@@ -1,8 +1,7 @@
 # ROM Vault — Virtual Memory Cards & Cloud Saves Guide
 
-> [!IMPORTANT]
-> **Notice on Generalized Placeholders**:
-> All endpoint URLs and example payload paths in this guide are generalized placeholders.
+> [!NOTE]
+> **Configuration via `.env.local`**: All domains, URLs, hostnames, admin emails, database credentials, and storage paths are configured via `.env.local` (copied from [`.env.example`](https://github.com/ripsnortntear/Rom-Vault/blob/main/.env.example)). No source code edits are required.
 
 ---
 

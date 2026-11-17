@@ -1,8 +1,7 @@
 # ROM Vault — Production Setup & Deployment Guide
 
-> [!IMPORTANT]
-> **Notice on Generalized Placeholders**:
-> All domains (`https://your-domain.example.com`, `https://roms.example.com`), hostnames (`127.0.0.1`), IP addresses, email addresses (`admin@example.com`), database passwords (`your_database_password_here`), and secrets in this guide are generalized templates. Replace them with your organization's domain name, actual storage mount points, and production secrets.
+> [!NOTE]
+> **Configuration via `.env.local`**: All domains, URLs, hostnames, admin emails, database credentials, and storage paths are configured via `.env.local` (copied from [`.env.example`](https://github.com/ripsnortntear/Rom-Vault/blob/main/.env.example)). No source code edits are required.
 
 ---
 

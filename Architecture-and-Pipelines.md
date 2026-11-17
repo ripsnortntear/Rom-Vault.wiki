@@ -1,8 +1,7 @@
 # ROM Vault — Technical Architecture & Emulation Design
 
-> [!IMPORTANT]
-> **Notice on Generalized Placeholders**:
-> All domains, URLs, and file paths referenced here are generalized for documentation and reference purposes.
+> [!NOTE]
+> **Configuration via `.env.local`**: All domains, URLs, hostnames, admin emails, database credentials, and storage paths are configured via `.env.local` (copied from [`.env.example`](https://github.com/ripsnortntear/Rom-Vault/blob/main/.env.example)). No source code edits are required.
 
 ---
 
